@@ -20,7 +20,6 @@
 
     <style>
         body { font-family: 'Inter', sans-serif; }
-        /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
@@ -34,33 +33,39 @@
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
 
-    <!-- Container Utama -->
     <div id="app" class="min-h-screen flex flex-col">
 
-        <!-- ==================== HALAMAN LOGIN ==================== -->
+        <!-- ==================== HALAMAN LOGIN & REGISTRASI ==================== -->
         <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800">
             <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
-                <div class="p-8 text-center bg-blue-50 border-b border-blue-100">
-                    <div class="w-16 h-16 bg-blue-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-200">
-                        <i data-lucide="graduation-cap" class="w-9 h-9"></i>
+                <div class="p-6 text-center bg-blue-50 border-b border-blue-100">
+                    <div class="w-14 h-14 bg-blue-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg shadow-blue-200">
+                        <i data-lucide="graduation-cap" class="w-8 h-8"></i>
                     </div>
                     <h1 class="text-2xl font-bold text-slate-900">SIAS</h1>
-                    <p class="text-sm text-slate-600 mt-1">Sistem Informasi Absensi Sekolah</p>
+                    <p class="text-xs text-slate-600 mt-0.5">Sistem Informasi Absensi Sekolah</p>
                     <p id="login-school-name" class="text-xs font-semibold text-blue-600 mt-1">SMP Negeri 1 Harapan Bangsa</p>
                 </div>
 
-                <form id="login-form" class="p-8 space-y-5">
+                <!-- Tab Switcher: Login vs Daftar Akun Baru -->
+                <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50 text-sm font-semibold">
+                    <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="py-3 text-blue-600 border-b-2 border-blue-600 bg-white transition">Masuk (Login)</button>
+                    <button type="button" id="tab-register-btn" onclick="switchAuthTab('register')" class="py-3 text-slate-500 hover:text-slate-700 transition">Daftar Akun Baru</button>
+                </div>
+
+                <!-- FORM LOGIN EMAIL -->
+                <form id="login-form" class="p-6 space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Username / Email</label>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Alamat Email</label>
                         <div class="relative">
-                            <i data-lucide="user" class="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="login-username" required placeholder="Masukkan username atau email"
+                            <i data-lucide="mail" class="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="email" id="login-email" required placeholder="contoh: ahmad@sekolah.sch.id"
                                 class="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
                         <div class="relative">
                             <i data-lucide="lock" class="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
                             <input type="password" id="login-password" required placeholder="Masukkan password"
@@ -73,17 +78,74 @@
                         Masuk ke Aplikasi
                     </button>
 
-                    <!-- Info Akun Demo untuk Pengujian -->
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-600 space-y-1.5">
-                        <p class="font-semibold text-slate-800 flex items-center gap-1.5">
-                            <i data-lucide="info" class="w-3.5 h-3.5 text-blue-600"></i> Akun Demo (Pengujian):
-                        </p>
-                        <div class="grid grid-cols-1 gap-1 pl-5">
-                            <p>• <b>Admin:</b> <code class="bg-slate-200 px-1 rounded">admin</code> / <code class="bg-slate-200 px-1 rounded">admin123</code></p>
-                            <p>• <b>Guru:</b> <code class="bg-slate-200 px-1 rounded">budi</code> / <code class="bg-slate-200 px-1 rounded">guru123</code></p>
-                            <p>• <b>Siswa:</b> <code class="bg-slate-200 px-1 rounded">ahmad</code> / <code class="bg-slate-200 px-1 rounded">siswa123</code></p>
+                    <!-- Informasi Keamanan Login (Daftar akun demo disembunyikan agar aman) -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center text-xs text-slate-500">
+                        <p>Gunakan <b>email terdaftar</b> Anda untuk masuk. Belum punya akun siswa/guru? Klik tab <b>Daftar Akun Baru</b> di atas.</p>
+                    </div>
+                </form>
+
+                <!-- FORM REGISTRASI MANDIRI (KHUSUS SISWA & GURU, ADMIN TERKUNCI) -->
+                <form id="register-form" class="hidden p-6 space-y-3.5">
+                    <div class="bg-blue-50 text-blue-700 text-xs p-3 rounded-xl flex items-start gap-2">
+                        <i data-lucide="shield-check" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                        <span>Buat akun menggunakan <b>email pribadi</b> kamu. Hak akses <b>Admin</b> dikunci eksklusif oleh pengelola utama.</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Daftar Sebagai</label>
+                        <select id="reg-role" onchange="toggleRegFields()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="siswa">Siswa</option>
+                            <option value="guru">Guru</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+                        <input type="text" id="reg-name" required placeholder="Masukkan nama lengkap" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div id="reg-student-fields" class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">NIS</label>
+                            <input type="text" id="reg-nis" placeholder="2026007" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas</label>
+                            <select id="reg-class" class="w-full px-2 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Gender</label>
+                            <select id="reg-gender" class="w-full px-2 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none">
+                                <option value="L">Laki-laki</option>
+                                <option value="P">Perempuan</option>
+                            </select>
                         </div>
                     </div>
+
+                    <div id="reg-teacher-fields" class="hidden grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">NIP</label>
+                            <input type="text" id="reg-nip" placeholder="1990..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Mata Pelajaran</label>
+                            <input type="text" id="reg-subject" placeholder="Contoh: IPS" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Email Pribadi (Untuk Login)</label>
+                        <input type="email" id="reg-email" required placeholder="nama@gmail.com" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Buat Password</label>
+                        <input type="password" id="reg-password" required minlength="4" placeholder="Minimal 4 karakter" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl shadow-md transition">
+                        Daftar & Langsung Masuk
+                    </button>
                 </form>
             </div>
         </div>
@@ -117,10 +179,11 @@
                 <!-- Info User & Logout -->
                 <div class="p-4 border-t border-slate-100 bg-slate-50/50">
                     <div class="flex items-center gap-3 mb-3">
-                        <div id="user-avatar" class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-sm">A</div>
+                        <div id="user-avatar" class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-sm shrink-0">A</div>
                         <div class="overflow-hidden">
                             <p id="user-name-display" class="text-sm font-semibold text-slate-800 truncate">Administrator</p>
-                            <p id="user-role-display" class="text-xs text-blue-600 font-medium capitalize">Admin</p>
+                            <p id="user-email-display" class="text-[11px] text-slate-500 truncate">admin@sekolah.sch.id</p>
+                            <span id="user-role-display" class="inline-block mt-0.5 text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-bold uppercase">Admin</span>
                         </div>
                     </div>
                     <button onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-xl transition">
@@ -131,7 +194,6 @@
 
             <!-- Konten Utama -->
             <div class="flex-1 flex flex-col min-w-0">
-                <!-- Header Topbar -->
                 <header class="bg-white border-b border-slate-200 px-4 lg:px-8 py-4 flex items-center justify-between sticky top-0 z-20 no-print">
                     <div class="flex items-center gap-3">
                         <button onclick="toggleSidebar()" class="lg:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-xl">
@@ -150,7 +212,6 @@
                     </div>
                 </header>
 
-                <!-- Area Render Halaman -->
                 <main id="content-area" class="flex-1 p-4 lg:p-8 overflow-y-auto"></main>
             </div>
         </div>
@@ -179,11 +240,11 @@
 
     <script>
         // ==========================================
-        // 1. STATE & DATA INITIALIZATION (IN-MEMORY)
+        // 1. STATE & DATABASE INITIALIZATION (LOCALSTORAGE PERSISTENT)
         // ==========================================
-        let state = {
-            currentUser: null,
-            currentPage: 'dashboard',
+        const STORAGE_KEY = 'sias_db_v2';
+
+        const defaultState = {
             settings: {
                 schoolName: 'SMP Negeri 1 Harapan Bangsa',
                 address: 'Jl. Pendidikan No. 45, Kota Cirebon',
@@ -191,34 +252,77 @@
                 semester: 'Ganjil',
                 classes: ['7A', '7B', '8A', '8B', '9A', '9B']
             },
+            // HANYA 1 AKUN ADMIN EKSKLUSIF MILIK PEMILIK APLIKASI
             users: [
-                { id: 'u1', username: 'admin', password: 'admin123', role: 'admin', name: 'Dr. H. Rahmat Hidayat', refId: null },
-                { id: 'u2', username: 'budi', password: 'guru123', role: 'guru', name: 'Budi Santoso, S.Pd', refId: 'g1' },
-                { id: 'u3', username: 'siti', password: 'guru123', role: 'guru', name: 'Siti Aminah, S.Si', refId: 'g2' },
-                { id: 'u4', username: 'ahmad', password: 'siswa123', role: 'siswa', name: 'Ahmad Fauzi', refId: 's1' },
-                { id: 'u5', username: 'dewi', password: 'siswa123', role: 'siswa', name: 'Dewi Lestari', refId: 's2' }
+                { id: 'u_admin', email: 'admin.utama@sekolah.sch.id', password: 'admin123', role: 'admin', name: 'Admin Utama (Pemilik)', refId: null, isExclusiveAdmin: true },
+                // Akun Guru dengan email masing-masing
+                { id: 'u_g1', email: 'budi.santoso@guru.sch.id', password: 'guru123', role: 'guru', name: 'Budi Santoso, S.Pd', refId: 'g1' },
+                { id: 'u_g2', email: 'siti.aminah@guru.sch.id', password: 'guru123', role: 'guru', name: 'Siti Aminah, S.Si', refId: 'g2' },
+                { id: 'u_g3', email: 'rizky.pratama@guru.sch.id', password: 'guru123', role: 'guru', name: 'Rizky Pratama, S.Pd', refId: 'g3' },
+                { id: 'u_g4', email: 'nurul.aini@guru.sch.id', password: 'guru123', role: 'guru', name: 'Nurul Aini, S.Pd', refId: 'g4' },
+                // Akun Semua Siswa dengan email masing-masing
+                { id: 'u_s1', email: 'ahmad.fauzi@siswa.sch.id', password: 'siswa123', role: 'siswa', name: 'Ahmad Fauzi', refId: 's1' },
+                { id: 'u_s2', email: 'dewi.lestari@siswa.sch.id', password: 'siswa123', role: 'siswa', name: 'Dewi Lestari', refId: 's2' },
+                { id: 'u_s3', email: 'fajar.ramadhan@siswa.sch.id', password: 'siswa123', role: 'siswa', name: 'Fajar Ramadhan', refId: 's3' },
+                { id: 'u_s4', email: 'salsa.bila@siswa.sch.id', password: 'siswa123', role: 'siswa', name: 'Salsa Bila', refId: 's4' },
+                { id: 'u_s5', email: 'dimas.saputra@siswa.sch.id', password: 'siswa123', role: 'siswa', name: 'Dimas Saputra', refId: 's5' },
+                { id: 'u_s6', email: 'nadia.putri@siswa.sch.id', password: 'siswa123', role: 'siswa', name: 'Nadia Putri', refId: 's6' }
             ],
             teachers: [
-                { id: 'g1', nip: '198501122010011001', name: 'Budi Santoso, S.Pd', subject: 'Matematika' },
-                { id: 'g2', nip: '198804252014022003', name: 'Siti Aminah, S.Si', subject: 'Ilmu Pengetahuan Alam (IPA)' },
-                { id: 'g3', nip: '199007192019031005', name: 'Rizky Pratama, S.Pd', subject: 'Bahasa Indonesia' },
-                { id: 'g4', nip: '199211032020122002', name: 'Nurul Aini, S.Pd', subject: 'Bahasa Inggris' }
+                { id: 'g1', nip: '198501122010011001', name: 'Budi Santoso, S.Pd', subject: 'Matematika', email: 'budi.santoso@guru.sch.id' },
+                { id: 'g2', nip: '198804252014022003', name: 'Siti Aminah, S.Si', subject: 'Ilmu Pengetahuan Alam (IPA)', email: 'siti.aminah@guru.sch.id' },
+                { id: 'g3', nip: '199007192019031005', name: 'Rizky Pratama, S.Pd', subject: 'Bahasa Indonesia', email: 'rizky.pratama@guru.sch.id' },
+                { id: 'g4', nip: '199211032020122002', name: 'Nurul Aini, S.Pd', subject: 'Bahasa Inggris', email: 'nurul.aini@guru.sch.id' }
             ],
             students: [
-                { id: 's1', nis: '2026001', name: 'Ahmad Fauzi', className: '7A', gender: 'L' },
-                { id: 's2', nis: '2026002', name: 'Dewi Lestari', className: '7A', gender: 'P' },
-                { id: 's3', nis: '2026003', name: 'Fajar Ramadhan', className: '7B', gender: 'L' },
-                { id: 's4', nis: '2026004', name: 'Salsa Bila', className: '8A', gender: 'P' },
-                { id: 's5', nis: '2026005', name: 'Dimas Saputra', className: '8B', gender: 'L' },
-                { id: 's6', nis: '2026006', name: 'Nadia Putri', className: '9A', gender: 'P' }
+                { id: 's1', nis: '2026001', name: 'Ahmad Fauzi', className: '7A', gender: 'L', email: 'ahmad.fauzi@siswa.sch.id' },
+                { id: 's2', nis: '2026002', name: 'Dewi Lestari', className: '7A', gender: 'P', email: 'dewi.lestari@siswa.sch.id' },
+                { id: 's3', nis: '2026003', name: 'Fajar Ramadhan', className: '7B', gender: 'L', email: 'fajar.ramadhan@siswa.sch.id' },
+                { id: 's4', nis: '2026004', name: 'Salsa Bila', className: '8A', gender: 'P', email: 'salsa.bila@siswa.sch.id' },
+                { id: 's5', nis: '2026005', name: 'Dimas Saputra', className: '8B', gender: 'L', email: 'dimas.saputra@siswa.sch.id' },
+                { id: 's6', nis: '2026006', name: 'Nadia Putri', className: '9A', gender: 'P', email: 'nadia.putri@siswa.sch.id' }
             ],
-            attendance: [
-                // Contoh data absensi hari ini & sebelumnya
+            attendance: []
+        };
+
+        function getTodayDate() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function loadDB() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    return JSON.parse(saved);
+                } catch (e) { console.error(e); }
+            }
+            const initial = JSON.parse(JSON.stringify(defaultState));
+            initial.attendance = [
                 { id: 'a1', date: getTodayDate(), time: '06:55', userId: 's2', userName: 'Dewi Lestari', role: 'siswa', className: '7A', status: 'Hadir', note: '' },
                 { id: 'a2', date: getTodayDate(), time: '07:05', userId: 's3', userName: 'Fajar Ramadhan', role: 'siswa', className: '7B', status: 'Sakit', note: 'Demam' },
                 { id: 'a3', date: getTodayDate(), time: '07:10', userId: 'g2', userName: 'Siti Aminah, S.Si', role: 'guru', className: '-', status: 'Hadir', note: '' },
                 { id: 'a4', date: getTodayDate(), time: '07:15', userId: 's4', userName: 'Salsa Bila', role: 'siswa', className: '8A', status: 'Izin', note: 'Acara keluarga' }
-            ]
+            ];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+            return initial;
+        }
+
+        function saveDB() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                settings: state.settings,
+                users: state.users,
+                teachers: state.teachers,
+                students: state.students,
+                attendance: state.attendance
+            }));
+        }
+
+        const db = loadDB();
+        let state = {
+            currentUser: null,
+            currentPage: 'dashboard',
+            ...db
         };
 
         let dailyChartInstance = null;
@@ -227,17 +331,8 @@
         // ==========================================
         // 2. UTILITY FUNCTIONS
         // ==========================================
-        function getTodayDate() {
-            const d = new Date();
-            const year = d.getFullYear();
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        }
-
         function getCurrentTime() {
-            const d = new Date();
-            return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
         }
 
         function updateClock() {
@@ -262,14 +357,12 @@
             lucide.createIcons();
 
             toast.classList.remove('hidden');
-            setTimeout(() => toast.classList.add('hidden'), 3000);
+            setTimeout(() => toast.classList.add('hidden'), 3200);
         }
 
         function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebar-overlay');
-            sidebar.classList.toggle('-translate-x-full');
-            overlay.classList.toggle('hidden');
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.toggle('hidden');
         }
 
         function openModal(title, htmlContent) {
@@ -298,24 +391,41 @@
         }
 
         // ==========================================
-        // 3. AUTHENTICATION & NAVIGATION
+        // 3. AUTHENTICATION, REGISTRASI & QUICK FILL
         // ==========================================
-        document.getElementById('login-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const username = document.getElementById('login-username').value.trim();
-            const password = document.getElementById('login-password').value.trim();
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            const btnLogin = document.getElementById('tab-login-btn');
+            const btnReg = document.getElementById('tab-register-btn');
 
-            const user = state.users.find(u => u.username === username && u.password === password);
-            if (!user) {
-                showToast('Username atau password salah!', 'error');
-                return;
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                btnLogin.className = 'py-3 text-blue-600 border-b-2 border-blue-600 bg-white transition';
+                btnReg.className = 'py-3 text-slate-500 hover:text-slate-700 transition';
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                btnReg.className = 'py-3 text-blue-600 border-b-2 border-blue-600 bg-white transition';
+                btnLogin.className = 'py-3 text-slate-500 hover:text-slate-700 transition';
+                document.getElementById('reg-class').innerHTML = state.settings.classes.map(c => `<option value="${c}">${c}</option>`).join('');
             }
+        }
 
+        function toggleRegFields() {
+            const role = document.getElementById('reg-role').value;
+            document.getElementById('reg-student-fields').classList.toggle('hidden', role !== 'siswa');
+            document.getElementById('reg-teacher-fields').classList.toggle('hidden', role !== 'guru');
+        }
+
+        function loginSuccess(user) {
             state.currentUser = user;
             document.getElementById('login-view').classList.add('hidden');
             document.getElementById('main-view').classList.remove('hidden');
-            
+
             document.getElementById('user-name-display').textContent = user.name;
+            document.getElementById('user-email-display').textContent = user.email;
             document.getElementById('user-role-display').textContent = user.role;
             document.getElementById('user-avatar').textContent = user.name.charAt(0).toUpperCase();
             updateHeaderInfo();
@@ -323,6 +433,54 @@
             buildSidebarMenu();
             navigate('dashboard');
             showToast(`Selamat datang, ${user.name}!`);
+        }
+
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value.trim();
+
+            const user = state.users.find(u => u.email.toLowerCase() === email && u.password === password);
+            if (!user) {
+                showToast('Email atau password tidak sesuai!', 'error');
+                return;
+            }
+            loginSuccess(user);
+        });
+
+        document.getElementById('register-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const role = document.getElementById('reg-role').value;
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            const password = document.getElementById('reg-password').value.trim();
+
+            if (state.users.some(u => u.email.toLowerCase() === email)) {
+                showToast('Email ini sudah terdaftar! Silakan langsung login.', 'error');
+                return;
+            }
+
+            let refId = null;
+            if (role === 'siswa') {
+                const nis = document.getElementById('reg-nis').value.trim() || ('2026' + Math.floor(100 + Math.random() * 900));
+                const className = document.getElementById('reg-class').value;
+                const gender = document.getElementById('reg-gender').value;
+                refId = 's' + Date.now();
+                state.students.push({ id: refId, nis, name, className, gender, email });
+            } else {
+                const nip = document.getElementById('reg-nip').value.trim() || ('1995' + Math.floor(100000 + Math.random() * 900000));
+                const subject = document.getElementById('reg-subject').value.trim() || 'Umum';
+                refId = 'g' + Date.now();
+                state.teachers.push({ id: refId, nip, name, subject, email });
+            }
+
+            const newUser = { id: 'u' + Date.now(), email, password, role, name, refId };
+            state.users.push(newUser);
+            saveDB();
+
+            document.getElementById('register-form').reset();
+            switchAuthTab('login');
+            loginSuccess(newUser);
         });
 
         function handleLogout() {
@@ -347,7 +505,7 @@
                 { id: 'attendance-student', label: 'Absensi Siswa', icon: 'clipboard-check', roles: ['siswa', 'admin'] },
                 { id: 'attendance-teacher', label: 'Absensi Guru', icon: 'calendar-check', roles: ['guru', 'admin'] },
                 { id: 'reports', label: 'Laporan Absensi', icon: 'file-bar-chart-2', roles: ['admin', 'guru'] },
-                { id: 'settings', label: 'Pengaturan', icon: 'settings', roles: ['admin'] }
+                { id: 'settings', label: 'Pengaturan & Akun', icon: 'settings', roles: ['admin'] }
             ];
 
             const nav = document.getElementById('sidebar-nav');
@@ -365,7 +523,6 @@
 
         function navigate(pageId) {
             state.currentPage = pageId;
-            // Highlight menu aktif
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 if (btn.dataset.nav === pageId) {
                     btn.classList.add('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-200');
@@ -376,7 +533,6 @@
                 }
             });
 
-            // Tutup sidebar di mobile setelah klik
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('sidebar-overlay');
             if (window.innerWidth < 1024 && !sidebar.classList.contains('-translate-x-full')) {
@@ -391,7 +547,7 @@
                 'attendance-student': 'Absensi Siswa',
                 'attendance-teacher': 'Absensi Guru',
                 'reports': 'Laporan Absensi',
-                'settings': 'Pengaturan Sistem'
+                'settings': 'Pengaturan Sistem & Akun'
             };
             document.getElementById('page-title').textContent = titleMap[pageId] || 'Dashboard';
 
@@ -424,7 +580,8 @@
                         <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-6 text-white shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                             <div>
                                 <h2 class="text-xl font-bold">Halo, ${state.currentUser.name}! 👋</h2>
-                                <p class="text-blue-100 text-sm mt-1">Status absensi hari ini (${today}): <b>${todayMe ? todayMe.status : 'Belum Absen'}</b></p>
+                                <p class="text-blue-100 text-xs mt-0.5">${state.currentUser.email}</p>
+                                <p class="text-blue-100 text-sm mt-2">Status absensi hari ini (${today}): <b>${todayMe ? todayMe.status : 'Belum Absen'}</b></p>
                             </div>
                             ${!todayMe ? `<button onclick="navigate('attendance-student')" class="bg-white text-blue-700 font-semibold px-5 py-2.5 rounded-xl shadow hover:bg-blue-50 transition">Absen Sekarang</button>` : `<span class="bg-emerald-500/20 border border-emerald-300/40 text-white px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4"></i> Sudah Absen</span>`}
                         </div>
@@ -449,7 +606,6 @@
                 return;
             }
 
-            // Dashboard Admin & Guru
             const sHadir = todayAtt.filter(a => a.role === 'siswa' && a.status === 'Hadir').length;
             const sIzin = todayAtt.filter(a => a.role === 'siswa' && a.status === 'Izin').length;
             const sSakit = todayAtt.filter(a => a.role === 'siswa' && a.status === 'Sakit').length;
@@ -458,7 +614,6 @@
 
             area.innerHTML = `
                 <div class="space-y-6">
-                    <!-- Kartu Statistik -->
                     <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                             <div class="flex items-center justify-between mb-2"><span class="text-xs font-medium text-slate-500">Total Siswa</span><i data-lucide="users" class="w-4 h-4 text-blue-600"></i></div>
@@ -486,7 +641,6 @@
                         </div>
                     </div>
 
-                    <!-- Grafik Absensi -->
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
                             <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2"><i data-lucide="pie-chart" class="w-5 h-5 text-blue-600"></i> Rekap Absensi Siswa Hari Ini</h3>
@@ -498,7 +652,6 @@
                         </div>
                     </div>
 
-                    <!-- Ringkasan Absensi Terbaru -->
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="font-bold text-slate-800">Absensi Terbaru Hari Ini</h3>
@@ -526,7 +679,6 @@
                 </div>
             `;
 
-            // Render Chart.js
             setTimeout(() => {
                 if (dailyChartInstance) dailyChartInstance.destroy();
                 if (monthlyChartInstance) monthlyChartInstance.destroy();
@@ -565,7 +717,7 @@
         }
 
         // ==========================================
-        // 5. VIEW: DATA SISWA (CRUD + PENCARIAN & FILTER)
+        // 5. VIEW: DATA SISWA (OTOMATIS BUAT AKUN EMAIL)
         // ==========================================
         function renderStudents(area) {
             area.innerHTML = `
@@ -574,7 +726,7 @@
                         <div class="flex flex-col sm:flex-row gap-3 flex-1">
                             <div class="relative flex-1 max-w-sm">
                                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                                <input type="text" id="search-student" oninput="filterStudentsTable()" placeholder="Cari nama atau NIS..."
+                                <input type="text" id="search-student" oninput="filterStudentsTable()" placeholder="Cari nama, NIS, atau email..."
                                     class="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                             </div>
                             <select id="filter-student-class" onchange="filterStudentsTable()" class="px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500">
@@ -591,7 +743,7 @@
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm text-left">
                             <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
-                                <tr><th class="px-4 py-3">NIS</th><th class="px-4 py-3">Nama Siswa</th><th class="px-4 py-3">Kelas</th><th class="px-4 py-3">L/P</th>${state.currentUser.role === 'admin' ? '<th class="px-4 py-3 text-right">Aksi</th>' : ''}</tr>
+                                <tr><th class="px-4 py-3">NIS</th><th class="px-4 py-3">Nama Siswa</th><th class="px-4 py-3">Email Login</th><th class="px-4 py-3">Kelas</th><th class="px-4 py-3">L/P</th>${state.currentUser.role === 'admin' ? '<th class="px-4 py-3 text-right">Aksi</th>' : ''}</tr>
                             </thead>
                             <tbody id="students-tbody" class="divide-y divide-slate-100"></tbody>
                         </table>
@@ -608,7 +760,7 @@
             if (!tbody) return;
 
             const filtered = state.students.filter(s =>
-                (s.name.toLowerCase().includes(q) || s.nis.includes(q)) &&
+                (s.name.toLowerCase().includes(q) || s.nis.includes(q) || (s.email || '').toLowerCase().includes(q)) &&
                 (!cls || s.className === cls)
             );
 
@@ -616,6 +768,7 @@
                 <tr class="hover:bg-slate-50/70">
                     <td class="px-4 py-3 font-mono text-xs text-slate-600">${s.nis}</td>
                     <td class="px-4 py-3 font-semibold text-slate-900">${s.name}</td>
+                    <td class="px-4 py-3 text-xs text-blue-600 font-medium">${s.email || '-'}</td>
                     <td class="px-4 py-3"><span class="bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-lg text-xs font-semibold">Kelas ${s.className}</span></td>
                     <td class="px-4 py-3">${s.gender === 'L' ? 'Laki-laki' : 'Perempuan'}</td>
                     ${state.currentUser.role === 'admin' ? `
@@ -625,35 +778,47 @@
                         </td>
                     ` : ''}
                 </tr>
-            `).join('') : `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Data siswa tidak ditemukan.</td></tr>`;
+            `).join('') : `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Data siswa tidak ditemukan.</td></tr>`;
             lucide.createIcons();
         }
 
         function openStudentModal(id = null) {
-            const s = id ? state.students.find(x => x.id === id) : { nis: '', name: '', className: state.settings.classes[0], gender: 'L' };
-            openModal(id ? 'Edit Data Siswa' : 'Tambah Siswa Baru', `
+            const s = id ? state.students.find(x => x.id === id) : { nis: '', name: '', className: state.settings.classes[0], gender: 'L', email: '' };
+            const u = id ? state.users.find(x => x.refId === id) : null;
+            openModal(id ? 'Edit Data & Akun Siswa' : 'Tambah Siswa & Buat Akun Login', `
                 <form onsubmit="saveStudent(event, '${id || ''}')" class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">NIS</label>
-                        <input type="text" id="st-nis" required value="${s.nis}" class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap</label>
-                        <input type="text" id="st-name" required value="${s.name}" class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">NIS</label>
+                            <input type="text" id="st-nis" required value="${s.nis}" class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
                         <div>
                             <label class="block text-sm font-medium text-slate-700 mb-1">Kelas</label>
                             <select id="st-class" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white outline-none focus:ring-2 focus:ring-blue-500">
                                 ${state.settings.classes.map(c => `<option value="${c}" ${s.className === c ? 'selected' : ''}>${c}</option>`).join('')}
                             </select>
                         </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap</label>
+                        <input type="text" id="st-name" required value="${s.name}" class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Jenis Kelamin</label>
+                        <select id="st-gender" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="L" ${s.gender === 'L' ? 'selected' : ''}>Laki-laki</option>
+                            <option value="P" ${s.gender === 'P' ? 'selected' : ''}>Perempuan</option>
+                        </select>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 space-y-3">
+                        <p class="text-xs font-bold text-blue-600 uppercase">Akun Login Siswa</p>
                         <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Jenis Kelamin</label>
-                            <select id="st-gender" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="L" ${s.gender === 'L' ? 'selected' : ''}>Laki-laki</option>
-                                <option value="P" ${s.gender === 'P' ? 'selected' : ''}>Perempuan</option>
-                            </select>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Email Siswa</label>
+                            <input type="email" id="st-email" required value="${s.email || ''}" placeholder="nama.siswa@gmail.com" class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Password Login</label>
+                            <input type="text" id="st-pass" required value="${u ? u.password : 'siswa123'}" class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
                     </div>
                     <div class="pt-2 flex justify-end gap-2">
@@ -670,27 +835,40 @@
             const name = document.getElementById('st-name').value.trim();
             const className = document.getElementById('st-class').value;
             const gender = document.getElementById('st-gender').value;
+            const email = document.getElementById('st-email').value.trim().toLowerCase();
+            const password = document.getElementById('st-pass').value.trim();
 
             if (id) {
                 const idx = state.students.findIndex(x => x.id === id);
-                state.students[idx] = { ...state.students[idx], nis, name, className, gender };
-                showToast('Data siswa berhasil diperbarui!');
+                state.students[idx] = { ...state.students[idx], nis, name, className, gender, email };
+                const uIdx = state.users.findIndex(u => u.refId === id);
+                if (uIdx !== -1) state.users[uIdx] = { ...state.users[uIdx], name, email, password };
+                showToast('Data & akun siswa berhasil diperbarui!');
             } else {
-                state.students.push({ id: 's' + Date.now(), nis, name, className, gender });
-                showToast('Siswa baru berhasil ditambahkan!');
+                if (state.users.some(u => u.email.toLowerCase() === email)) {
+                    showToast('Email sudah digunakan akun lain!', 'error');
+                    return;
+                }
+                const newId = 's' + Date.now();
+                state.students.push({ id: newId, nis, name, className, gender, email });
+                state.users.push({ id: 'u' + Date.now(), email, password, role: 'siswa', name, refId: newId });
+                showToast('Siswa baru & akun emailnya berhasil dibuat!');
             }
+            saveDB();
             closeModal();
             filterStudentsTable();
         }
 
         function deleteStudent(id) {
             state.students = state.students.filter(s => s.id !== id);
+            state.users = state.users.filter(u => u.refId !== id);
+            saveDB();
             filterStudentsTable();
-            showToast('Data siswa telah dihapus.', 'info');
+            showToast('Data & akun siswa telah dihapus.', 'info');
         }
 
         // ==========================================
-        // 6. VIEW: DATA GURU (CRUD + PENCARIAN)
+        // 6. VIEW: DATA GURU (OTOMATIS BUAT AKUN EMAIL)
         // ==========================================
         function renderTeachers(area) {
             area.innerHTML = `
@@ -698,7 +876,7 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div class="relative flex-1 max-w-sm">
                             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="search-teacher" oninput="filterTeachersTable()" placeholder="Cari nama, NIP, atau mapel..."
+                            <input type="text" id="search-teacher" oninput="filterTeachersTable()" placeholder="Cari nama, NIP, email, atau mapel..."
                                 class="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                         </div>
                         <button onclick="openTeacherModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition">
@@ -708,7 +886,7 @@
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm text-left">
                             <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
-                                <tr><th class="px-4 py-3">NIP</th><th class="px-4 py-3">Nama Guru</th><th class="px-4 py-3">Mata Pelajaran</th><th class="px-4 py-3 text-right">Aksi</th></tr>
+                                <tr><th class="px-4 py-3">NIP</th><th class="px-4 py-3">Nama Guru</th><th class="px-4 py-3">Email Login</th><th class="px-4 py-3">Mata Pelajaran</th><th class="px-4 py-3 text-right">Aksi</th></tr>
                             </thead>
                             <tbody id="teachers-tbody" class="divide-y divide-slate-100"></tbody>
                         </table>
@@ -724,26 +902,28 @@
             if (!tbody) return;
 
             const filtered = state.teachers.filter(t =>
-                t.name.toLowerCase().includes(q) || t.nip.includes(q) || t.subject.toLowerCase().includes(q)
+                t.name.toLowerCase().includes(q) || t.nip.includes(q) || t.subject.toLowerCase().includes(q) || (t.email || '').toLowerCase().includes(q)
             );
 
             tbody.innerHTML = filtered.length ? filtered.map(t => `
                 <tr class="hover:bg-slate-50/70">
                     <td class="px-4 py-3 font-mono text-xs text-slate-600">${t.nip}</td>
                     <td class="px-4 py-3 font-semibold text-slate-900">${t.name}</td>
+                    <td class="px-4 py-3 text-xs text-indigo-600 font-medium">${t.email || '-'}</td>
                     <td class="px-4 py-3"><span class="bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-lg text-xs font-semibold">${t.subject}</span></td>
                     <td class="px-4 py-3 text-right space-x-1">
                         <button onclick="openTeacherModal('${t.id}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
                         <button onclick="deleteTeacher('${t.id}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                     </td>
                 </tr>
-            `).join('') : `<tr><td colspan="4" class="px-4 py-8 text-center text-slate-400">Data guru tidak ditemukan.</td></tr>`;
+            `).join('') : `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Data guru tidak ditemukan.</td></tr>`;
             lucide.createIcons();
         }
 
         function openTeacherModal(id = null) {
-            const t = id ? state.teachers.find(x => x.id === id) : { nip: '', name: '', subject: '' };
-            openModal(id ? 'Edit Data Guru' : 'Tambah Guru Baru', `
+            const t = id ? state.teachers.find(x => x.id === id) : { nip: '', name: '', subject: '', email: '' };
+            const u = id ? state.users.find(x => x.refId === id) : null;
+            openModal(id ? 'Edit Data & Akun Guru' : 'Tambah Guru & Buat Akun Login', `
                 <form onsubmit="saveTeacher(event, '${id || ''}')" class="space-y-4">
                     <div>
                         <label class="block text-sm font-medium text-slate-700 mb-1">NIP</label>
@@ -756,6 +936,17 @@
                     <div>
                         <label class="block text-sm font-medium text-slate-700 mb-1">Mata Pelajaran</label>
                         <input type="text" id="tc-subject" required value="${t.subject}" class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 space-y-3">
+                        <p class="text-xs font-bold text-indigo-600 uppercase">Akun Login Guru</p>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Email Guru</label>
+                            <input type="email" id="tc-email" required value="${t.email || ''}" placeholder="nama.guru@gmail.com" class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Password Login</label>
+                            <input type="text" id="tc-pass" required value="${u ? u.password : 'guru123'}" class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
                     </div>
                     <div class="pt-2 flex justify-end gap-2">
                         <button type="button" onclick="closeModal()" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm font-medium">Batal</button>
@@ -770,23 +961,36 @@
             const nip = document.getElementById('tc-nip').value.trim();
             const name = document.getElementById('tc-name').value.trim();
             const subject = document.getElementById('tc-subject').value.trim();
+            const email = document.getElementById('tc-email').value.trim().toLowerCase();
+            const password = document.getElementById('tc-pass').value.trim();
 
             if (id) {
                 const idx = state.teachers.findIndex(x => x.id === id);
-                state.teachers[idx] = { ...state.teachers[idx], nip, name, subject };
-                showToast('Data guru berhasil diperbarui!');
+                state.teachers[idx] = { ...state.teachers[idx], nip, name, subject, email };
+                const uIdx = state.users.findIndex(u => u.refId === id);
+                if (uIdx !== -1) state.users[uIdx] = { ...state.users[uIdx], name, email, password };
+                showToast('Data & akun guru berhasil diperbarui!');
             } else {
-                state.teachers.push({ id: 'g' + Date.now(), nip, name, subject });
-                showToast('Guru baru berhasil ditambahkan!');
+                if (state.users.some(u => u.email.toLowerCase() === email)) {
+                    showToast('Email sudah digunakan akun lain!', 'error');
+                    return;
+                }
+                const newId = 'g' + Date.now();
+                state.teachers.push({ id: newId, nip, name, subject, email });
+                state.users.push({ id: 'u' + Date.now(), email, password, role: 'guru', name, refId: newId });
+                showToast('Guru baru & akun emailnya berhasil dibuat!');
             }
+            saveDB();
             closeModal();
             filterTeachersTable();
         }
 
         function deleteTeacher(id) {
             state.teachers = state.teachers.filter(t => t.id !== id);
+            state.users = state.users.filter(u => u.refId !== id);
+            saveDB();
             filterTeachersTable();
-            showToast('Data guru telah dihapus.', 'info');
+            showToast('Data & akun guru telah dihapus.', 'info');
         }
 
         // ==========================================
@@ -826,8 +1030,9 @@
                                         </select>
                                     </div>
                                 ` : `
-                                    <div class="bg-slate-50 p-3.5 rounded-xl text-sm text-slate-700">
-                                        Nama: <b>${studentObj?.name}</b> • Kelas: <b>${studentObj?.className}</b>
+                                    <div class="bg-slate-50 p-3.5 rounded-xl text-sm text-slate-700 space-y-0.5">
+                                        <p>Nama: <b>${studentObj?.name}</b> • Kelas: <b>${studentObj?.className}</b></p>
+                                        <p class="text-xs text-slate-500">Email: ${state.currentUser.email}</p>
                                     </div>
                                 `}
 
@@ -892,8 +1097,9 @@
                                         </select>
                                     </div>
                                 ` : `
-                                    <div class="bg-slate-50 p-3.5 rounded-xl text-sm text-slate-700">
-                                        Nama: <b>${teacherObj?.name}</b> • Mapel: <b>${teacherObj?.subject}</b>
+                                    <div class="bg-slate-50 p-3.5 rounded-xl text-sm text-slate-700 space-y-0.5">
+                                        <p>Nama: <b>${teacherObj?.name}</b> • Mapel: <b>${teacherObj?.subject}</b></p>
+                                        <p class="text-xs text-slate-500">Email: ${state.currentUser.email}</p>
                                     </div>
                                 `}
 
@@ -955,7 +1161,6 @@
                 }
             }
 
-            // Validasi anti-absensi ganda per hari
             if (state.attendance.some(a => a.date === today && a.userId === targetId)) {
                 showToast(`${targetName} sudah melakukan absensi hari ini!`, 'error');
                 return;
@@ -965,6 +1170,7 @@
                 id: 'a' + Date.now(), date: today, time, userId: targetId,
                 userName: targetName, role: roleType, className: targetClass, status, note
             });
+            saveDB();
 
             showToast(`Absensi ${targetName} (${status}) berhasil disimpan!`);
             navigate(roleType === 'siswa' ? 'attendance-student' : 'attendance-teacher');
@@ -1095,56 +1301,152 @@
         }
 
         // ==========================================
-        // 9. VIEW: PENGATURAN SEKOLAH
+        // 9. VIEW: PENGATURAN SEKOLAH & MANAJEMEN AKUN
         // ==========================================
         function renderSettings(area) {
             area.innerHTML = `
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-                        <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2"><i data-lucide="school" class="w-5 h-5 text-blue-600"></i> Profil Sekolah & Akademik</h3>
-                        <form onsubmit="saveSettings(event)" class="space-y-4">
-                            <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Nama Sekolah</label>
-                                <input type="text" id="set-school" required value="${state.settings.schoolName}" class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Alamat</label>
-                                <input type="text" id="set-address" required value="${state.settings.address}" class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
-                            </div>
-                            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                            <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2"><i data-lucide="school" class="w-5 h-5 text-blue-600"></i> Profil Sekolah & Akademik</h3>
+                            <form onsubmit="saveSettings(event)" class="space-y-4">
                                 <div>
-                                    <label class="block text-sm font-medium text-slate-700 mb-1">Tahun Ajaran</label>
-                                    <input type="text" id="set-year" required value="${state.settings.academicYear}" class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Nama Sekolah</label>
+                                    <input type="text" id="set-school" required value="${state.settings.schoolName}" class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-medium text-slate-700 mb-1">Semester</label>
-                                    <select id="set-sem" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white outline-none">
-                                        <option value="Ganjil" ${state.settings.semester === 'Ganjil' ? 'selected' : ''}>Ganjil</option>
-                                        <option value="Genap" ${state.settings.semester === 'Genap' ? 'selected' : ''}>Genap</option>
-                                    </select>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Alamat</label>
+                                    <input type="text" id="set-address" required value="${state.settings.address}" class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
                                 </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-700 mb-1">Tahun Ajaran</label>
+                                        <input type="text" id="set-year" required value="${state.settings.academicYear}" class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-700 mb-1">Semester</label>
+                                        <select id="set-sem" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white outline-none">
+                                            <option value="Ganjil" ${state.settings.semester === 'Ganjil' ? 'selected' : ''}>Ganjil</option>
+                                            <option value="Genap" ${state.settings.semester === 'Genap' ? 'selected' : ''}>Genap</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition">Simpan Pengaturan</button>
+                            </form>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="layers" class="w-5 h-5 text-blue-600"></i> Manajemen Daftar Kelas</h3>
+                            <form onsubmit="addClass(event)" class="flex gap-2">
+                                <input type="text" id="new-class-input" required placeholder="Contoh: 9C" class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-semibold">Tambah</button>
+                            </form>
+                            <div class="flex flex-wrap gap-2">
+                                ${state.settings.classes.map(c => `
+                                    <span class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-xl text-sm font-semibold">
+                                        Kelas ${c}
+                                        <button onclick="removeClass('${c}')" class="text-blue-400 hover:text-red-600"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                                    </span>
+                                `).join('')}
                             </div>
-                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition">Simpan Pengaturan</button>
-                        </form>
+                        </div>
                     </div>
 
+                    <!-- Manajemen Akun Pengguna (1 Admin Eksklusif + Daftar Email Siswa & Guru) -->
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
-                        <h3 class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="layers" class="w-5 h-5 text-blue-600"></i> Manajemen Daftar Kelas</h3>
-                        <form onsubmit="addClass(event)" class="flex gap-2">
-                            <input type="text" id="new-class-input" required placeholder="Contoh: 9C" class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500">
-                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-semibold">Tambah</button>
-                        </form>
-                        <div class="flex flex-wrap gap-2">
-                            ${state.settings.classes.map(c => `
-                                <span class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-xl text-sm font-semibold">
-                                    Kelas ${c}
-                                    <button onclick="removeClass('${c}')" class="text-blue-400 hover:text-red-600"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
-                                </span>
-                            `).join('')}
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="shield-check" class="w-5 h-5 text-blue-600"></i> Manajemen Akun Pengguna (Login Email)</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Hak akses <b>Admin</b> terkunci hanya untuk 1 akun utama milikmu. Kamu bisa mengubah email & password adminmu sendiri di sini.</p>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
+                                    <tr><th class="px-4 py-3">Nama Pengguna</th><th class="px-4 py-3">Email Login</th><th class="px-4 py-3">Password</th><th class="px-4 py-3">Hak Akses</th><th class="px-4 py-3 text-right">Aksi</th></tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    ${state.users.map(u => `
+                                        <tr class="hover:bg-slate-50/70">
+                                            <td class="px-4 py-3 font-semibold text-slate-900">${u.name}</td>
+                                            <td class="px-4 py-3 text-blue-600 font-medium">${u.email}</td>
+                                            <td class="px-4 py-3 font-mono text-xs text-slate-600">${u.password}</td>
+                                            <td class="px-4 py-3">
+                                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase ${u.role === 'admin' ? 'bg-purple-100 text-purple-700' : u.role === 'guru' ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-700'}">
+                                                    ${u.role} ${u.role === 'admin' ? '(Eksklusif)' : ''}
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-3 text-right">
+                                                <button onclick="openEditUserModal('${u.id}')" class="px-3 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold">Ubah Email/Pass</button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
             `;
+        }
+
+        function openEditUserModal(userId) {
+            const u = state.users.find(x => x.id === userId);
+            if (!u) return;
+            openModal(`Edit Akun: ${u.name}`, `
+                <form onsubmit="saveUserAccount(event, '${u.id}')" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Nama Tampilan</label>
+                        <input type="text" id="eu-name" required value="${u.name}" class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Email Login</label>
+                        <input type="email" id="eu-email" required value="${u.email}" class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Password Baru</label>
+                        <input type="text" id="eu-pass" required value="${u.password}" class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div class="pt-2 flex justify-end gap-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm font-medium">Batal</button>
+                        <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold">Simpan Akun</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function saveUserAccount(e, userId) {
+            e.preventDefault();
+            const name = document.getElementById('eu-name').value.trim();
+            const email = document.getElementById('eu-email').value.trim().toLowerCase();
+            const password = document.getElementById('eu-pass').value.trim();
+
+            if (state.users.some(u => u.id !== userId && u.email.toLowerCase() === email)) {
+                showToast('Email tersebut sudah dipakai akun lain!', 'error');
+                return;
+            }
+
+            const idx = state.users.findIndex(u => u.id === userId);
+            state.users[idx] = { ...state.users[idx], name, email, password };
+
+            const refId = state.users[idx].refId;
+            if (refId) {
+                const sIdx = state.students.findIndex(s => s.id === refId);
+                if (sIdx !== -1) { state.students[sIdx].name = name; state.students[sIdx].email = email; }
+                const tIdx = state.teachers.findIndex(t => t.id === refId);
+                if (tIdx !== -1) { state.teachers[tIdx].name = name; state.teachers[tIdx].email = email; }
+            }
+
+            if (state.currentUser.id === userId) {
+                state.currentUser = state.users[idx];
+                document.getElementById('user-name-display').textContent = name;
+                document.getElementById('user-email-display').textContent = email;
+            }
+
+            saveDB();
+            closeModal();
+            renderSettings(document.getElementById('content-area'));
+            lucide.createIcons();
+            showToast('Email & password akun berhasil diperbarui!');
         }
 
         function saveSettings(e) {
@@ -1153,6 +1455,7 @@
             state.settings.address = document.getElementById('set-address').value.trim();
             state.settings.academicYear = document.getElementById('set-year').value.trim();
             state.settings.semester = document.getElementById('set-sem').value;
+            saveDB();
             updateHeaderInfo();
             showToast('Profil sekolah berhasil diperbarui!');
         }
@@ -1162,6 +1465,7 @@
             const val = document.getElementById('new-class-input').value.trim().toUpperCase();
             if (val && !state.settings.classes.includes(val)) {
                 state.settings.classes.push(val);
+                saveDB();
                 renderSettings(document.getElementById('content-area'));
                 lucide.createIcons();
                 showToast(`Kelas ${val} ditambahkan.`);
@@ -1170,14 +1474,15 @@
 
         function removeClass(cls) {
             state.settings.classes = state.settings.classes.filter(c => c !== cls);
+            saveDB();
             renderSettings(document.getElementById('content-area'));
             lucide.createIcons();
             showToast(`Kelas ${cls} dihapus.`, 'info');
         }
 
-        // Inisialisasi ikon awal saat halaman dimuat
         window.onload = function() {
             updateClock();
+            updateHeaderInfo();
             lucide.createIcons();
         };
     </script>
